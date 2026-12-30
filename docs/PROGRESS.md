@@ -192,3 +192,11 @@ Phase 4: corrected CIS1 console fingerprint matched and pinned. Public key login
 ### Phase 4 — scoped acceptance
 Both router RSA keys matched previous observations, pinned via authorized TOFU. Read-only SSH authenticated via aiagent. Separate dynamic identities and per-device credentials. Both timer instances enabled at five-minute intervals. Repeated polls confirmed increasing Ethernet counters, active default routes (two on L2TP, one on gateway), CPU, RAM, interface, address, NAT/filter and ARP counts. Fixed initial stats parsing. CIS1 and local checks passed, no failed aiagent units. No router config changes. Passive monitoring does not verify end-to-end Internet. ESXi deferred. CIS1 journal unavailable and kdump previously failed.
 Deployment: copy netops/pilot.example.py as pilot.py with local addresses. Each ariana-router@NAME.service needs a service drop-in with IPAddressAllow set to that target /32 and root-owned NAME and known_hosts credentials. State under /var/lib/ariana-router-NAME/current.json. No secrets committed.
+
+### Phase 5 — scoped acceptance
+- [x] 1. Ubuntu VM, network and local backups. SSH/firewall review and independent backups remain open.
+- [x] 2. OpenVPN, scoped DNS and watchdog. Authenticated API, production egress and network-only failure recovery pending.
+- [x] 3. Isolated core, database restore and runner recovery verified. MFA and offsite recovery pending.
+- [x] 4. Four monitored systems incl. aiagent. Router host keys pinned by TOFU. CIS1 journal unavailable, kdump failed. ESXi deferred.
+- [x] 5. MCP stdio on demand via /opt/ariana-mcp/launch as dedicated non-login ariana-mcp user. Administrator starts fixed launcher. No network, root shell or SSH credentials in server. Per-session snapshots, reconnect for newer data. Reject data older than 600s, runtime 540s, four-second tool wait. Linux load averages, not CPU percent. Local check event metadata only. Request tools default to preview. Explicit preview=false stores pending JSON under /var/lib/ariana-mcp-requests for manual review only. No execution worker. VMware calls explicitly report not enrolled.
+- Tests: launch --test passed all 15 contracts and three access denials with separate test queue. venv/bin/python verify.py exercised production launcher with four real snapshots. No external API or n8n binding yet.
