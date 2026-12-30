@@ -21,16 +21,21 @@ network.push(card(n,o.cpu?row('رابط فعال / کل',o.running+' / '+o.inter
 if(o.load)tunnels.push(card(n,row('VPN',o.vpn||o.vpn_services?.join(', '))+row('رابط‌ها',o.tunnels?.join(', '))))
 }
 let services=Object.entries(d.services).map(([k,v])=>{if(!v.startsWith('Up ')&&v!='active'||v.includes('unhealthy'))alerts.push(k+' • '+v);return row(k,v)}).join('')
+let watch=d.watch||{},hist=watch.history||[],daily=watch.daily||[]
+if(!watch.ts||Date.now()/1000-watch.ts>180)alerts.push('پایش مرکزی به‌روز نیست')
+for(let a of watch.active||[])if(!alerts.some(x=>x.includes(a.k.split('/').pop())))alerts.push(a.k+' • '+a.detail)
+let metrics=card('پایش مرکزی',row('آخرین بررسی',watch.ts?date(watch.ts):'—')+row('CPU / RAM / Disk (%)',[watch.cpu,watch.ram,watch.disk].join(' / '))+row('صف تلگرام در زمان پایش',watch.pending))
+let incidents=card('تاریخچه رخدادها',hist.map(a=>row(date(a.opened),a.k)+row(a.closed?'بازیابی '+date(a.closed):'فعال',a.detail)+'<hr>').join('')||'بدون رخداد')
 let pending=d.tasks.filter(t=>t.status==='pending')
 let warn=alerts.map(a=>'<p class="warn">'+esc(a)+'</p>').join('')||'هشداری ثبت نشده'
 let route=Object.entries(d.routes).map(([s,[m,c,dev]])=>card(s.toUpperCase(),row('سیاست',modes[m])+row('مسیر بررسی‌شده',dev)+row('استثنا',c||'—')+(d.admin?'<select id="m'+s+'">'+Object.entries(modes).map(([k,v])=>'<option value="'+k+'" '+(m==k?'selected':'')+'>'+v+'</option>').join('')+'</select><input dir="ltr" id="c'+s+'" placeholder="CIDR" value="'+esc(c)+'">'+btn('req:'+s,'ثبت درخواست') :'')))
-let pages=[()=>grid([['تجهیزات',cards.length],['هشدارها',alerts.length],['در انتظار تأیید',pending.length]].map(([k,v])=>card(k,'<strong>'+v+'</strong>')))+card('وضعیت فعلی',warn)+grid(cards)+card('سرویس‌ها',services),
+let pages=[()=>grid([['تجهیزات',cards.length],['هشدارها',alerts.length],['در انتظار تأیید',pending.length]].map(([k,v])=>card(k,'<strong>'+v+'</strong>')))+card('وضعیت فعلی',warn)+metrics+grid(cards)+card('سرویس‌ها',services),
 ()=>grid(cards.slice(0,2))+card('سرویس‌ها',services),()=>grid(network),()=>card('VMware','اتصال ESXi طبق تصمیم مدیر به تعویق افتاده است.'),()=>grid(cards.slice(2)),()=>grid(tunnels),
 ()=>grid(route)+card('دامنه تغییر','فقط اتصال‌های جدید IPv4 حساب سرویس تغییر می‌کنند. DNS تلگرام از مسیر VPN می‌ماند. حالت سفارشی یک CIDR عمومی را مستقیم می‌فرستد. مسدودسازی تلگرام پاسخ‌گویی ربات را قطع می‌کند. مسیر GPT اعتبار مصرف نمی‌کند. درخواست را تا ۱۵ دقیقه در مرکز تأیید بررسی کنید.')+grid([card('PostgreSQL','شبکه داخلی ایزوله • ثابت'),card('MCP / NetOps','محلی و مدیریتی • ثابت'),card('DNS','VPN اختصاصی • ثابت')]),
 ()=>card('دستیار محلی','<p>پرسش‌های مشخص، بدون اتصال به OpenAI</p><input id="q" placeholder="وضعیت cis1">'+btn('ask','ارسال','primary')+['شبکه gateway','روتر l2tp','تونل aiagent','وضعیت cis1'].map((q,i)=>btn('sample:'+i,q)).join('')+'<pre id="answer"></pre>'),
-()=>card('هشدارها',warn),()=>card('فعالیت پنل',d.events.map(e=>row(date(e.ts),e.actor+' • '+e.action)).join('')),
+()=>card('هشدارها',warn)+metrics+incidents,()=>card('فعالیت پنل',d.events.map(e=>row(date(e.ts),e.actor+' • '+e.action)).join('')),
 ()=>card('عملیات نیازمند تأیید',Object.entries({backup:'پشتیبان‌گیری',refresh:'پایش سرور',check:'سلامت هسته',cis1:'پایش CIS1',gateway:'پایش Gateway',l2tp:'پایش L2TP'}).map(([k,v])=>btn('op:'+k,v)).join(''))+card('درخواست‌ها',d.tasks.map(t=>row('#'+t.id+' '+date(t.ts),t.actor+' • '+t.service+' • '+(modes[t.mode]||'عملیات')+' '+t.cidr+' • '+t.status)+(t.status=='pending'?btn('approve:'+t.id,'اعمال','primary')+btn('reject:'+t.id,'رد'):'')+'<hr>').join('')||'درخواستی ثبت نشده'),
-()=>card('گزارش لحظه‌ای',btn('export','دریافت JSON')+row('زمان گزارش',date(Date.now()/1000)))+grid(network),
+()=>card('گزارش‌های روزانه',daily.map(r=>'<p>'+esc(r.body)+'</p>').join(''))+card('گزارش لحظه‌ای',btn('export','دریافت JSON')+row('زمان گزارش',date(Date.now()/1000)))+grid(network),
 ()=>card('مدیریت دسترسی',d.users.map(u=>row(u.name,u.role)+(u.role=='viewer'?btn('remove:'+u.name,'حذف'):'')).join('')+'<input id="uname" placeholder="نام کاربری" dir="ltr"><input type="password" id="pass" autocomplete="new-password" placeholder="رمز جدید، حداقل ۱۴ نویسه">'+btn('add','افزودن مشاهده‌گر')+btn('password','تغییر رمز'))]
 root.innerHTML='<header><h1>'+brand+'</h1><div>'+esc(d.user)+' '+btn('refresh','به‌روزرسانی')+btn('exit','خروج')+'</div></header><aside>'+names.map((n,i)=>!d.admin&&[9,10,12].includes(i)?'':btn('p:'+i,n,i==page?'on':'')).join('')+'</aside><section><h2>'+names[page]+'</h2>'+pages[page]()+'</section>'
 }
@@ -49,4 +54,4 @@ else {if(k=='remove'&&!confirm('کاربر حذف شود؟'))return;await api(k,
 await load();toast('ثبت شد')
 }catch(err){toast(err.message)}finally{e.target.disabled=false}}
 load().catch(()=>login())
-setInterval(()=>{if(data&&[0,1,2,4,5,8].includes(page))load().catch(e=>toast(e.message))},60000)
+setInterval(()=>{if(data&&[0,1,2,4,5,8,11].includes(page))load().catch(e=>toast(e.message))},60000)
