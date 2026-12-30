@@ -1,0 +1,11 @@
+[Unit]
+After=ariana-core.service ariana-tg-route.service
+Wants=ariana-watch-send.service
+Before=ariana-watch-send.service
+[Service]
+Type=oneshot
+StateDirectory=ariana-watch
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/python3 -I /opt/ariana-watch/watch.py
+TimeoutStartSec=55
