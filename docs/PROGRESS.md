@@ -156,3 +156,8 @@ Master v2 checklist: VPN method and secure tunnel verified; remote server prepar
 - Temporary co-location pending DATA/NETOPS split. /opt/ariana-core Compose pinned digests, PostgreSQL 16.16 + dedicated n8n login, SCRAM TCP, n8n 3.7.7 readiness HTTP 200. Persistent volumes, Docker local logs 10m x3. Shared isolated loopback only, no published ports or egress. Forwarding remains off, VPN/DNS active.
 - ariana-core.service enabled with Docker dependency. Daily 03:15 local ariana-core-backup.timer. /var/backups/ariana/core custom dump SHA256 OK, restored into disposable offline PostgreSQL, 424 migrations on both. Database only, encryption key separate. Retention, offsite recovery and reboot acceptance outstanding.
 - /opt/ariana-mcp venv, MCP 1.30.0 pip check, stdio initialize/list/readiness passed with DynamicUser + PrivateNetwork. No equipment tools. Python runner not installed inside n8n; plan separate runner. Container route manager, fail-closed recovery, DIRECT encrypted DNS and panel controls remain pending. Jobs uobocpz6sx n7wqzoz7qr amm51n90uw vjk5ldlkc1.
+
+### 2026-12-30 — aiagent / Phase 3
+- Matching external runners 3.7.7 deployed. Python 3.13.18 and JS launchers registered with broker. No workflow execution test yet. Private root-only Unix socket readiness OK.
+- Nginx HTTP-01 only on port 80. Let's Encrypt certificate for n8n.erfan-rajaee.ir valid until 2027-03-30. Renewal timer and reload hook enabled. Verified TLS locally, 403 on / and /rest/settings, 404 on HTTP root. No upstream connected to public listener pending explicit management CIDR, trusted proxy configuration and owner setup. Other subdomains unnecessary now.
+- Termalin jobs g80c4e6uzz, i9z9fhp1ax, 1mtqv486nv.
