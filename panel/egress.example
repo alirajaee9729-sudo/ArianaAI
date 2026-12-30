@@ -1,0 +1,25 @@
+#!/bin/bash
+set -eu
+cd /var/lib/ariana-policy
+for i in 1 2; do
+ src=172.30.247.$i
+ ip address replace "$src/32" dev lo
+ if ! ip rule show | grep -q "^$((120+i)):.*from $src .*prohibit"; then ip rule add priority $((120+i)) from "$src/32" prohibit; fi
+ if ! ip rule show | grep -q "^$((116+i)):.*from $src .*lookup"; then ip rule add priority $((116+i)) from "$src/32" lookup 200; fi
+done
+if ! nft list table ip ariana_egress >/dev/null 2>&1; then
+nft -f - <<'NFT'
+table ip ariana_egress {
+chain out {
+ type filter hook output priority filter; policy accept;
+ ip saddr 172.30.247.0/30 fib daddr type local drop
+ ip saddr 172.30.247.0/30 ip daddr { 0.0.0.0/8, 10.0.0.0/8, 11.8.0.0/24, 20.20.20.0/24, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 192.0.2.0/27, 224.0.0.0/3 } drop
+}
+chain natout {
+ type nat hook postrouting priority srcnat; policy accept;
+ ip saddr 172.30.247.0/30 oifname { "tun0", "ens160" } masquerade
+}
+}
+NFT
+fi
+for s in n8n runners; do [ -f "$s" ] || echo '["internal",""]' >"$s"; done
