@@ -1,0 +1,21 @@
+[Unit]
+ConditionPathExists=/etc/ariana-credentials/telegram.cred
+After=ariana-tg-route.service ariana-tg.socket ariana-resolver.service ariana-core.service
+Requires=ariana-tg-route.service ariana-tg.socket
+[Service]
+User=ariana-tg
+StateDirectory=ariana-tg
+StateDirectoryMode=0700
+LoadCredentialEncrypted=telegram:/etc/ariana-credentials/telegram.cred
+ExecStart=/usr/bin/python3 -I /opt/ariana-telegram/bot.py
+ProtectSystem=strict
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectHome=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+UMask=0077
+Restart=on-failure
+RestartSec=30
+[Install]
+WantedBy=multi-user.target
