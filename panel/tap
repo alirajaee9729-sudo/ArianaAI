@@ -1,0 +1,10 @@
+#!/bin/bash
+set -eu
+case "$1" in n8n) i=1;; runners) i=2;; *) exit 1;; esac
+pid=$(docker inspect -f '{{.State.Pid}}' "ariana-core-$1-1")
+test "$pid" -gt 1
+for n in 1 db; do
+ if [ "$n" = db ]; then n=$(docker inspect -f '{{.State.Pid}}' ariana-core-db-1); fi
+ test "$(readlink /proc/$pid/ns/net)" != "$(readlink /proc/$n/ns/net)"
+done
+exec slirp4netns --enable-sandbox --enable-seccomp --disable-host-loopback --disable-dns --outbound-addr=172.30.247.$i -m 1360 -c "$pid" tap8
