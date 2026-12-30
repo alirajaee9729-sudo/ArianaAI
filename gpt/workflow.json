@@ -1,0 +1,71 @@
+{
+  "id": "ArianaPhaseSix01",
+  "name": "Ariana | Limited diagnostics",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none"
+  },
+  "nodes": [
+    {
+      "id": "bca836b4-515e-4e31-b020-d496b933d2c7",
+      "webhookId": "bca836b4-515e-4e31-b020-d496b933d2c7",
+      "name": "Receive",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ariana-phase6",
+        "responseMode": "lastNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "acfbc533-685d-4285-be9c-bda5f0030662",
+      "name": "Summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "state",
+              "name": "state",
+              "type": "string",
+              "value": "={{ $json.body.state === 'ok' ? 'ok' : 'review' }}"
+            },
+            {
+              "id": "run",
+              "name": "run",
+              "type": "string",
+              "value": "={{ $json.body.run.slice(0, 24) }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Receive": {
+      "main": [
+        [
+          {
+            "node": "Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
