@@ -1,0 +1,16 @@
+#!/bin/bash
+set -eu
+cd /opt/ariana-mcp
+state=ariana-mcp-requests
+entry=server.py
+case "${1:-}" in
+ --test) state=ariana-mcp-test; entry=test_tools.py ;;
+ "") ;;
+ *) exit 2 ;;
+esac
+exec systemd-run --quiet --pipe --wait --collect -p User=ariana-mcp -p Group=ariana-mcp -p PrivateNetwork=yes -p NoNewPrivileges=yes -p PrivateDevices=yes -p ProtectSystem=strict -p ProtectHome=yes -p PrivateTmp=yes -p RestrictAddressFamilies=AF_UNIX -p RuntimeMaxSec=540 -p UMask=0077 -p StateDirectory="$state" -p StateDirectoryMode=0700 -p WorkingDirectory=/opt/ariana-mcp \
+-p LoadCredential=aiagent:/var/lib/ariana-netops/current.json \
+-p LoadCredential=cis1:/var/lib/ariana-cis1/current.json \
+-p LoadCredential=gateway:/var/lib/ariana-router-gateway/current.json \
+-p LoadCredential=l2tp:/var/lib/ariana-router-l2tp/current.json \
+/opt/ariana-mcp/venv/bin/python -B "$entry"
