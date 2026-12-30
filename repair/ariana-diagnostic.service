@@ -1,0 +1,8 @@
+[Unit]
+After=ariana-core.service
+[Service]
+Type=oneshot
+ExecStart=/opt/ariana-gpt/local.py "وضعیت aiagent"
+StandardOutput=null
+TimeoutStartSec=55
+UMask=0077
