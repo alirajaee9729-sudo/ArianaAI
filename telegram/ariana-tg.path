@@ -1,0 +1,7 @@
+[Unit]
+Description=Start Ariana Telegram when token installed
+[Path]
+PathChanged=/etc/ariana-credentials/telegram.cred
+Unit=ariana-tg.service
+[Install]
+WantedBy=multi-user.target
