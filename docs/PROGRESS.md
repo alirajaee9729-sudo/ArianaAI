@@ -206,3 +206,6 @@ On-demand bridge on aiagent. GPT-4.1-mini Responses tool calls limited to run_di
 
 ### Phase 6 — credential and live verification
 Encrypted credential confirmed. OpenAI Responses returned HTTP 429 credit_balance_exhausted, including after reported top-up and delayed retry. Live chain stopped before model output. No automatic retries remain. Real local MCP to n8n retests: CIS1 review, L2TP ok. Four synthetic protocol tests passed including device and action rejection. Sanitized error reporting deployed. Phase remains open until successful paid API calls and verified workflow receipts.
+
+### Phase 6 local mode
+/opt/ariana-gpt/local.py 'وضعیت cis1' 'شبکه gateway' accepts fixed Persian/English patterns. No model or key access. Seven real MCP and n8n round trips on four devices, 3 rejected commands, API usage counter unchanged. Workflow receives only run ID and route/failed-unit summary. Live GPT deferred per user.
