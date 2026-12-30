@@ -1,0 +1,9 @@
+[Unit]
+Before=ariana-panel-routes.service
+After=network-online.target
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/ariana-panel/egress
+[Install]
+WantedBy=multi-user.target
