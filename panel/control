@@ -1,0 +1,89 @@
+#!/usr/bin/python3 -I
+import os,json,sys,subprocess as sp,fcntl,ipaddress,socket
+from pathlib import Path
+from datetime import datetime,timezone
+state=Path('/var/lib/ariana-policy')
+units={'telegram':(988,100),'gpt':(990,101)}
+def cmd(*args):
+    return sp.run(args,capture_output=True,text=True,timeout=8)
+def ip(*a):
+    return cmd('/usr/sbin/ip',*a)
+def rules():
+    return json.loads(ip('-j','rule').stdout)
+def route(uid,dest='1.1.1.1'):
+    r=ip('-j','route','get',dest,'uid',str(uid))
+    return json.loads(r.stdout)[0].get('dev','?') if not r.returncode else 'blocked'
+def config(service):
+    p=state/service
+    return json.loads(p.read_text()) if p.exists() else ['vpn','']
+def switch(service,mode,cidr):
+    uid,prio=units[service]
+    if mode not in ('vpn','direct','internal','custom'): raise ValueError()
+    if mode=='custom':
+        net=ipaddress.IPv4Network(cidr)
+        if net.prefixlen<8 or not net.is_global: raise ValueError()
+        cidr=str(net)
+    else: cidr=''
+    spec=['priority',str(prio),'uidrange',f'{uid}-{uid}']
+    for row in rules():
+        if row.get('priority')==prio:
+            if (row.get('uid_start'),row.get('uid_end'))!=(uid,uid): raise RuntimeError('conflict')
+            ip('rule','del',*spec).check_returncode()
+    if mode!='vpn':
+        extra=['to',cidr] if cidr else []
+        ip('rule','add',*spec,*extra,*(['prohibit'] if mode=='internal' else ['lookup','main'])).check_returncode()
+    dest=str(net.network_address) if cidr else '1.1.1.1'
+    expected={'vpn':'tun0','internal':'blocked','direct':'ens160','custom':'ens160'}[mode]
+    if mode!='vpn' and route(uid,dest)!=expected: raise RuntimeError('route')
+    if mode=='internal' and not any(x.get('priority')==prio for x in rules()): raise RuntimeError()
+    tmp=state/(service+'.tmp')
+    tmp.write_text(json.dumps([mode,cidr]))
+    tmp.replace(state/service)
+def summary():
+    out={}
+    for d,folder in [('aiagent','netops'),('cis1','cis1'),('l2tp','router-l2tp'),('gateway','router-gateway')]:
+        try:
+            fd=os.open('/var/lib/ariana-'+folder+'/current.json',os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+            with os.fdopen(fd) as f: o=json.loads(f.read(500000))
+            if d=='aiagent':
+                c=o['checks']
+                o={'utc':o['utc'],'load':c['cpu']['data'].split()[:3],'memory':c['memory']['data'],'disk':c['disk']['data'],'failed':c['failed']['data'],'vpn':c['vpn']['data'],'default_route':bool(c['default']['data'])}
+            if 'memory' in o:
+                o['ram']=o.pop('memory').splitlines()[1].split()[1:3]
+                o['disk']=o['disk'].splitlines()[-1].split()[4]
+            out[d]=o
+        except Exception: out[d]={}
+    services=['ariana-tg','ariana-core','ariana-resolver','ariana-doh','ariana-netops.timer','ariana-cis1.timer','ariana-router@gateway.timer','ariana-router@l2tp.timer','ariana-core-backup.timer']
+    health=dict(zip(services,cmd('systemctl','is-active',*services).stdout.splitlines()))
+    for line in cmd('docker','ps','--format','{{.Names}}|{{.Status}}').stdout.splitlines():
+        if line.startswith('ariana-core-'):
+            k,v=line.split('|',1);health[k]=v
+    routes={}
+    for s,(u,p) in units.items():
+        m,c=config(s)
+        routes[s]=[m,c,route(u,c.split('/')[0] if c else '1.1.1.1')]
+    return dict(devices=out,services=health,routes=routes)
+def main():
+    if len(sys.argv)>1:
+        for s in units:
+            if config(s)[0]!='vpn': switch(s,*config(s))
+        return
+    q=json.loads(sys.stdin.buffer.readline(2048))
+    if q==['summary']: print(json.dumps(summary()))
+    elif q[0]=='route':
+        _,s,m,c=q
+        old=config(s)
+        try: switch(s,m,c)
+        except Exception:
+            switch(s,*old)
+            raise
+        print('true')
+    elif q[0]=='chat' and '\n' not in q[1]:
+        with socket.socket(socket.AF_UNIX) as sock:
+            sock.settimeout(40)
+            sock.connect('/run/ariana-tg.sock')
+            sock.sendall((q[1]+'\n').encode())
+            print(json.dumps(sock.makefile('rb').read(4096).decode()))
+with open(state/'lock','w') as lock:
+    fcntl.flock(lock,fcntl.LOCK_EX)
+    main()
