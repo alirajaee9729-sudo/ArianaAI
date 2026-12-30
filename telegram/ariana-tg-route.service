@@ -1,0 +1,10 @@
+[Unit]
+Description=Ariana Telegram VPN only
+After=network-online.target
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/ip rule add priority 114 uidrange 988-988 prohibit
+ExecStart=/usr/sbin/ip rule add priority 113 uidrange 988-988 lookup 200
+[Install]
+WantedBy=multi-user.target
