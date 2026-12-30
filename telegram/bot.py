@@ -75,7 +75,8 @@ def main():
     db.execute('create table if not exists history(ts text,action text,result text)')
     db.execute('create table if not exists cursor(id integer primary key,n integer)')
     pending=None
-    if not api('getMe')['is_bot'] or api('getWebhookInfo')['url']: raise RuntimeError()
+    me=api('getMe')
+    if not me['is_bot'] or api('getWebhookInfo')['url']: raise RuntimeError()
     print('BOT_READY',flush=True)
     offset=next(db.execute('select n from cursor where id=1'),(0,))[0]
     while True:
@@ -84,6 +85,10 @@ def main():
                 offset=u['update_id']+1
                 with db: db.execute('replace into cursor values(1,?)',(offset,))
                 m=u.get('message',{})
+                if uid==me['id'] and m.get('text')=='/id' and allowed(m,m.get('from',{}).get('id')) and time.time()-m.get('date',0)<90:
+                    api('sendMessage',chat_id=m['chat']['id'],text='شناسه شخصی شما '+str(m['chat']['id']),protect_content=True)
+                    audit('id','id_delivered')
+                    continue
                 if not allowed(m,uid):
                     print('DENIED',flush=True)
                     continue
