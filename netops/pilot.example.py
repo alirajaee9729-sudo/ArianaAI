@@ -4,7 +4,7 @@ import subprocess
 from pathlib import Path
 from collector import linux
 
-TARGETS = {"linux1": ("192.0.2.11",1010), "router1": ("192.0.2.19",1010)}
+TARGETS = {"linux1": ("192.0.2.11",1010), "l2tp": ("192.0.2.19",1010), "gateway": ("192.0.2.1",1010)}
 QUERIES = {
     "interfaces": "/interface print terse without-paging proplist=name,type,running,disabled",
     "addresses": "/ip address print terse without-paging proplist=address,interface,disabled",
