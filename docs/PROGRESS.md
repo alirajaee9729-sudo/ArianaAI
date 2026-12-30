@@ -150,3 +150,9 @@ Master v2 checklist: VPN method and secure tunnel verified; remote server prepar
 - manager-lab.py: isolated transaction prototype loads profiles and compiled guard, creates scoped route tables and source rules, verifies all four route lookups, injects failure and removes lab resources. Initial lookup failed because namespace forwarding disabled; backed up script and enabled forwarding only inside isolated namespace. Retest exit0, TRANSACTION_ROLLBACK_OK, host baseline unchanged, forwarding0, six services active, zero failed. Production executor, crash recovery and live Docker egress remain pending.
 
 - Durable journal prototype: atomic fsync state, exclusive lock, dirty transaction detection and reverse-order replay tested successfully. No live network mutations. Production resource ownership and recovery integration pending. PostgreSQL 16 and Python venv package candidates available; not installed.
+
+
+### 2026-12-30 — Phase 3 / aiagent only
+- Temporary co-location pending DATA/NETOPS split. /opt/ariana-core Compose pinned digests, PostgreSQL 16.16 + dedicated n8n login, SCRAM TCP, n8n 3.7.7 readiness HTTP 200. Persistent volumes, Docker local logs 10m x3. Shared isolated loopback only, no published ports or egress. Forwarding remains off, VPN/DNS active.
+- ariana-core.service enabled with Docker dependency. Daily 03:15 local ariana-core-backup.timer. /var/backups/ariana/core custom dump SHA256 OK, restored into disposable offline PostgreSQL, 424 migrations on both. Database only, encryption key separate. Retention, offsite recovery and reboot acceptance outstanding.
+- /opt/ariana-mcp venv, MCP 1.30.0 pip check, stdio initialize/list/readiness passed with DynamicUser + PrivateNetwork. No equipment tools. Python runner not installed inside n8n; plan separate runner. Container route manager, fail-closed recovery, DIRECT encrypted DNS and panel controls remain pending. Jobs uobocpz6sx n7wqzoz7qr amm51n90uw vjk5ldlkc1.
