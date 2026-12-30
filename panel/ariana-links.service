@@ -1,0 +1,5 @@
+[Unit]
+After=ariana-panel-routes.service ariana-core.service
+[Service]
+Type=oneshot
+ExecStart=/opt/ariana-panel/recheck
