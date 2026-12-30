@@ -1,0 +1,9 @@
+[Socket]
+ListenStream=/run/ariana-tg.sock
+SocketUser=root
+SocketGroup=ariana-tg
+SocketMode=0660
+Accept=yes
+MaxConnections=2
+[Install]
+WantedBy=sockets.target
