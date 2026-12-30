@@ -1,0 +1,21 @@
+[Unit]
+Description=Ariana read-only router inventory %i
+After=network-online.target
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=ariana-router-%i
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_NETLINK
+IPAddressDeny=any
+LoadCredential=%i:/etc/ariana-credentials/%i
+LoadCredential=known_hosts:/etc/ariana-credentials/known_hosts
+WorkingDirectory=/opt/ariana-netops
+ExecStart=/opt/ariana-netops/venv/bin/python -B router_monitor.py %i
+TimeoutStartSec=90
