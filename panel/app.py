@@ -71,9 +71,14 @@ def api(action:str,b:dict,request:Request,response:Response):
             event(u,q)
         else:
             require(admin)
-            if action=='request':
+            if action=='operation':
+                op=b.get('op')
+                require(op in ('backup','refresh','check','cis1','gateway','l2tp'))
+                db.execute("insert into tasks values(NULL,?,?,?,?,?,'pending')",(now,u,op,'operation',''))
+                event(u,'درخواست عملیات '+op)
+            elif action=='request':
                 s,m,c=b['service'],b['mode'],b.get('cidr','').strip()
-                require(s in ('telegram','gpt') and m in ('vpn','internal','direct','custom'))
+                require(s in ('telegram','gpt','n8n','runners') and m in ('vpn','internal','direct','custom'))
                 if m=='custom':
                     import ipaddress
                     try: net=ipaddress.IPv4Network(c)
@@ -89,11 +94,11 @@ def api(action:str,b:dict,request:Request,response:Response):
                 if action=='approve':
                     event(u,'آغاز اعمال '+str(r['id']))
                     try:
-                        require(call('route',r['service'],r['mode'],r['cidr']) is True)
+                        require((call('operation',r['service']) if r['mode']=='operation' else call('route',r['service'],r['mode'],r['cidr'])) is True)
                         status='applied'
                     except Exception:
                         db.execute("update tasks set status='failed' where id=?",(r['id'],))
-                        event(u,'خطای اعمال مسیر')
+                        event(u,'خطای عملیات')
                         raise
                 db.execute('update tasks set status=? where id=?',(status,r['id']))
                 event(u,status+' #'+str(r['id']))
