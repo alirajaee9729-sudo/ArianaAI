@@ -1,0 +1,7 @@
+[Service]
+ExecStart=/opt/ariana-panel/control
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+RuntimeMaxSec=55
+UMask=0077
