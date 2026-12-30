@@ -1,0 +1,7 @@
+[Unit]
+After=ariana-tg-route.service
+Requires=ariana-tg-route.service
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /opt/ariana-watch/send.py
+TimeoutStartSec=190
