@@ -161,3 +161,6 @@ Master v2 checklist: VPN method and secure tunnel verified; remote server prepar
 - Matching external runners 3.7.7 deployed. Python 3.13.18 and JS launchers registered with broker. No workflow execution test yet. Private root-only Unix socket readiness OK.
 - Nginx HTTP-01 only on port 80. Let's Encrypt certificate for n8n.erfan-rajaee.ir valid until 2027-03-30. Renewal timer and reload hook enabled. Verified TLS locally, 403 on / and /rest/settings, 404 on HTTP root. No upstream connected to public listener pending explicit management CIDR, trusted proxy configuration and owner setup. Other subdomains unnecessary now.
 - Termalin jobs g80c4e6uzz, i9z9fhp1ax, 1mtqv486nv.
+
+### 2026-12-30 — Private owner onboarding over HTTPS
+Removed blanket 403. No source IP allowlist. Nginx Basic authentication gates all requests including setup, with request throttling, fixed forwarded headers and Unix socket upstream. Anonymous checks 401 on editor, settings and owner setup, authenticated editor 200. Owner registration and MFA pending. Gate also covers webhooks. No credentials committed.
