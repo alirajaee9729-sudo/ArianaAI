@@ -1,0 +1,13 @@
+#!/bin/bash
+set -eu
+systemctl is-active --quiet ariana-core.service || exit 0
+exec 8>/var/lib/ariana-policy/lock
+flock -w 4 8 || exit 0
+for s in n8n runners; do
+ unit=ariana-tap@$s
+ if grep -q '"internal"' /var/lib/ariana-policy/$s; then continue; fi
+ pid=$(docker inspect -f '{{.State.Pid}}' ariana-core-$s-1)
+ if [ "$pid" -gt 1 ] && ! nsenter -t "$pid" -n ip link show tap8 >/dev/null 2>&1; then
+  systemctl restart "$unit"
+ fi
+done
