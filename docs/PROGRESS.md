@@ -184,3 +184,5 @@ ESXi deferred. Direct routes via ens160. Linux SSH and RouterOS SSH TCP reachabl
 Phase 4 enrollment prep: CentOS 7 and both RouterOS devices use SSH 1010. Corrected RouterOS API 1013 and API-SSL 1014 per operator. Prior TLS test targeted the plain port. Gateway added to manual adapter. Three dedicated public key fingerprints checked locally. Device installation, host fingerprint verification and authenticated tests pending. No API access requested.
 
 Phase 4: operator reported enrollment commands run. Linux and L2TP presented unverified SSH host keys. Gateway SSH refused TCP connection. No trust entries added, no authentication attempted. Awaiting independent fingerprints and gateway SSH status.
+
+Phase 4 recheck: SSH reachable on all three devices. Both router client fingerprints match, host fingerprints pending. CIS1 ED25519 host key differs from console output. No keys trusted or logins attempted.
