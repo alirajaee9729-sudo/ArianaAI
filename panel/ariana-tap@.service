@@ -1,0 +1,13 @@
+[Unit]
+After=ariana-core.service ariana-panel-routes.service
+Requires=ariana-egress.service
+After=ariana-egress.service
+PartOf=ariana-core.service
+[Service]
+PrivateMounts=yes
+MountFlags=private
+ExecStart=/usr/bin/unshare --mount --propagation private /opt/ariana-panel/tap %i
+Restart=on-failure
+RestartSec=10
+[Install]
+WantedBy=multi-user.target
