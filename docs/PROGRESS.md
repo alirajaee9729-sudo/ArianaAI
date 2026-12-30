@@ -180,3 +180,5 @@ Scope: core software only. No host reboot, DB fault injection, off-host/key reco
 
 ### Phase 4 pilot
 ESXi deferred. Direct routes via ens160. Linux SSH and RouterOS SSH TCP reachable. API-SSL TCP reachable but TLS handshake failed. Gateway WinBox TCP reachable only tested on supplied port. No device logins or changes. Separate Ed25519 keys generated on aiagent, host trust and read-only users pending. Manual SSH pilot tested with mocks, disabled without verified credentials. Gateway SSH port unknown. Local collector still isolated. GitHub example uses documentation addresses.
+
+Phase 4 enrollment prep: CentOS 7 and both RouterOS devices use SSH 1010. Corrected RouterOS API 1013 and API-SSL 1014 per operator. Prior TLS test targeted the plain port. Gateway added to manual adapter. Three dedicated public key fingerprints checked locally. Device installation, host fingerprint verification and authenticated tests pending. No API access requested.
