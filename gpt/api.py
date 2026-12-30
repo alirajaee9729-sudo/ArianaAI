@@ -22,7 +22,17 @@ def send(data):
     c.request("POST","/v1/responses",json.dumps(data),{"Content-Type":"application/json","Authorization":"Bearer "+key})
     r=c.getresponse()
     if r.status!=200:
-        sys.exit("OPENAI_HTTP_"+str(r.status))
+        import re
+        try:
+            err=json.loads(r.read(16384))["error"]
+            code=err.get("code") or err.get("type")
+            msg=str(err.get("message","")).lower()
+        except (ValueError,TypeError,KeyError,AttributeError):
+            code,msg=None,""
+        if not re.fullmatch("[a-z_]{3,60}",str(code)):
+            code="unspecified"
+        hints=[s for s in ("quota","billing","rate limit","tokens per min","requests per min","credits","spend limit","budget","capacity") if s in msg]
+        sys.exit("OPENAI_HTTP_"+str(r.status)+" "+code+" "+str(hints))
     j=json.loads(r.read(256000))
     if j.get("status")!="completed":
         sys.exit("INCOMPLETE")
