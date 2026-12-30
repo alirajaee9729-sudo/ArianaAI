@@ -3,7 +3,7 @@ import os,json,sys,subprocess as sp,fcntl,ipaddress,socket
 from pathlib import Path
 from datetime import datetime,timezone
 state=Path('/var/lib/ariana-policy')
-units={'telegram':(988,100),'gpt':(990,101)}
+units={'telegram':(988,100),'gpt':(990,101),'n8n':('172.30.247.1',102),'runners':('172.30.247.2',103)}
 def cmd(*args):
     return sp.run(args,capture_output=True,text=True,timeout=8)
 def ip(*a):
@@ -11,7 +11,7 @@ def ip(*a):
 def rules():
     return json.loads(ip('-j','rule').stdout)
 def route(uid,dest='1.1.1.1'):
-    r=ip('-j','route','get',dest,'uid',str(uid))
+    r=ip('-j','route','get',dest,'from' if isinstance(uid,str) else 'uid',str(uid))
     return json.loads(r.stdout)[0].get('dev','?') if not r.returncode else 'blocked'
 def config(service):
     p=state/service
@@ -24,10 +24,13 @@ def switch(service,mode,cidr):
         if net.prefixlen<8 or not net.is_global: raise ValueError()
         cidr=str(net)
     else: cidr=''
-    spec=['priority',str(prio),'uidrange',f'{uid}-{uid}']
+    container=isinstance(uid,str)
+    spec=['priority',str(prio)]+(['from',uid] if container else ['uidrange',f'{uid}-{uid}'])
+    if container and mode=='internal' and len(sys.argv)==1:
+        cmd('systemctl','stop','ariana-tap@'+service).check_returncode()
     for row in rules():
         if row.get('priority')==prio:
-            if (row.get('uid_start'),row.get('uid_end'))!=(uid,uid): raise RuntimeError('conflict')
+            if (row.get('src')!=uid if container else (row.get('uid_start'),row.get('uid_end'))!=(uid,uid)): raise RuntimeError('conflict')
             ip('rule','del',*spec).check_returncode()
     if mode!='vpn':
         extra=['to',cidr] if cidr else []
@@ -36,6 +39,14 @@ def switch(service,mode,cidr):
     expected={'vpn':'tun0','internal':'blocked','direct':'ens160','custom':'ens160'}[mode]
     if mode!='vpn' and route(uid,dest)!=expected: raise RuntimeError('route')
     if mode=='internal' and not any(x.get('priority')==prio for x in rules()): raise RuntimeError()
+    if container and mode!='internal' and len(sys.argv)==1:
+        unit='ariana-tap@'+service
+        cmd('systemctl','start',unit).check_returncode()
+        import time
+        time.sleep(1)
+        cmd('systemctl','is-active','--quiet',unit).check_returncode()
+        pid=cmd('docker','inspect','-f','{{.State.Pid}}','ariana-core-'+service+'-1').stdout.strip()
+        cmd('nsenter','-t',pid,'-n','ip','link','show','tap8').check_returncode()
     tmp=state/(service+'.tmp')
     tmp.write_text(json.dumps([mode,cidr]))
     tmp.replace(state/service)
@@ -62,6 +73,8 @@ def summary():
     for s,(u,p) in units.items():
         m,c=config(s)
         routes[s]=[m,c,route(u,c.split('/')[0] if c else '1.1.1.1')]
+        if isinstance(u,str) and m!='internal' and cmd('systemctl','is-active','--quiet','ariana-tap@'+s).returncode:
+            routes[s][2]='offline'
     return dict(devices=out,services=health,routes=routes)
 def main():
     if len(sys.argv)>1:
@@ -77,6 +90,10 @@ def main():
         except Exception:
             switch(s,*old)
             raise
+        print('true')
+    elif q[0]=='operation':
+        target={'backup':'ariana-core-backup','refresh':'ariana-netops','check':'ariana-core-check','cis1':'ariana-cis1','gateway':'ariana-router@gateway','l2tp':'ariana-router@l2tp'}[q[1]]
+        sp.run(['systemctl','start',target],check=True,timeout=38)
         print('true')
     elif q[0]=='chat' and '\n' not in q[1]:
         with socket.socket(socket.AF_UNIX) as sock:
