@@ -16,6 +16,12 @@ def budget():
         f.flush()
 
 def send(data):
+    try:
+        return request_once(data)
+    except TimeoutError:
+        print(json.dumps({"error":"API_TIMEOUT"}),flush=True)
+        sys.exit("API_TIMEOUT")
+def request_once(data):
     key=(Path(os.environ["CREDENTIALS_DIRECTORY"])/"openai").read_text().strip()
     budget()
     c=http.client.HTTPSConnection("api.openai.com",timeout=30,context=create_default_context())
