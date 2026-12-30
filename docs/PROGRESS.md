@@ -209,3 +209,6 @@ Encrypted credential confirmed. OpenAI Responses returned HTTP 429 credit_balanc
 
 ### Phase 6 local mode
 /opt/ariana-gpt/local.py 'وضعیت cis1' 'شبکه gateway' accepts fixed Persian/English patterns. No model or key access. Seven real MCP and n8n round trips on four devices, 3 rejected commands, API usage counter unchanged. Workflow receives only run ID and route/failed-unit summary. Live GPT deferred per user.
+
+### Phase 7 — Telegram local mode
+Dedicated VPN-only UID and verified TLS using the local VPN resolver. Private messages only, numeric admin ID check, encrypted systemd credential, fixed read-only command broker, 1000-entry local history and expiring manual review confirmation. No changes executed. Four local handler tests verified live MCP and n8n. Unauthorized, group, invalid input and replay tests passed. OpenAI usage unchanged. Public Telegram endpoint reachable. Bot disabled by missing credential condition until /opt/ariana-telegram/set-token installs telegram.cred. Path watcher enabled. getMe, polling and real Telegram replies not yet verified.
