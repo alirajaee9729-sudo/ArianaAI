@@ -70,6 +70,10 @@ for name,o in data.get('devices',{}).items():
                 flag(name+'/'+unit,'سرویس ناموفق در آخرین نمونه',unit)
             for unit in ['ocserv.service','openvpn-server@server.service']:
                 if unit not in o['vpn_services']: flag(name+'/'+unit,'سرویس در فهرست فعال نیست',unit)
+            for nic,kind in [('gre1','GRE'),('tun1','SSH')]:
+                state=o.get('tunnel_status',{}).get(nic,'unknown')
+                if state!='link_ready':
+                    flag('cis1/'+kind+'/'+nic,'وضعیت غیرعادی رابط تونل',state)
             if 'tun0' not in o['tunnels']: flag('cis1/tun0','رابط تونل دیده نشد',o['tunnels'])
             resource('cis1/disk %',int(o['disk'].rstrip('%')),85)
             resource('cis1/RAM %',round(100*int(o['ram'][1])/int(o['ram'][0])),90)
