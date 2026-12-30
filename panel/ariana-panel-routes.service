@@ -1,0 +1,9 @@
+[Unit]
+After=network-online.target
+Before=ariana-tg.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/ariana-panel/control restore
+[Install]
+WantedBy=multi-user.target
