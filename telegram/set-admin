@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+cd /etc/ariana-credentials
+read -rp 'Personal Telegram ID: ' uid
+[[ "$uid" =~ ^[1-9][0-9]{4,15}$ ]] || exit 1
+d=$(mktemp -d)
+trap 'rm -f "$d/new"; rmdir "$d"' EXIT
+systemd-creds decrypt --name=telegram telegram.cred - | awk -v id="$uid" 'NR==1 {split($0,a,":"); if(a[1]==id) exit 1; print; print id}' | systemd-creds encrypt --with-key=host --name=telegram - "$d/new"
+systemd-creds decrypt --name=telegram "$d/new" - >/dev/null
+mv "$d/new" telegram.cred
+systemctl restart ariana-tg
+echo ADMIN_UPDATED
