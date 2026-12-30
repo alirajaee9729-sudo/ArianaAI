@@ -164,3 +164,6 @@ Master v2 checklist: VPN method and secure tunnel verified; remote server prepar
 
 ### 2026-12-30 — Private owner onboarding over HTTPS
 Removed blanket 403. No source IP allowlist. Nginx Basic authentication gates all requests including setup, with request throttling, fixed forwarded headers and Unix socket upstream. Anonymous checks 401 on editor, settings and owner setup, authenticated editor 200. Owner registration and MFA pending. Gate also covers webhooks. No credentials committed.
+
+### 2026-12-30 — aiagent core checks
+One password-bearing user, MFA not enrolled. Post-registration database dump checksum OK. Certbot simulated renewal succeeded (oph7kzdeip). Enabled ariana-core-check.timer every two minutes. Checks container status, DB and n8n health, DB network mode, Unix socket readiness, unauthenticated HTTPS 401, certificate lifetime and backup freshness. Existing container restart only on nonzero exit while core active, capped once per service per 30 minutes. Healthy path passed. No live fault injection, reboot or workflow test. No IP allowlist.
