@@ -1,0 +1,20 @@
+[Unit]
+Requires=ariana-panel-control.socket
+After=ariana-panel-control.socket
+[Service]
+User=ariana-panel
+Group=ariana-panel
+WorkingDirectory=/opt/ariana-panel
+StateDirectory=ariana-panel
+StateDirectoryMode=0700
+ExecStart=/opt/ariana-panel/venv/bin/uvicorn app:app --host 127.0.0.1 --port 17861 --no-access-log --no-proxy-headers
+Restart=on-failure
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+NoNewPrivileges=yes
+IPAddressDeny=any
+IPAddressAllow=localhost
+UMask=0077
+[Install]
+WantedBy=multi-user.target
