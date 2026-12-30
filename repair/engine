@@ -1,0 +1,75 @@
+#!/usr/bin/python3 -I
+import os,json,sys,subprocess as sp,time,sqlite3,fcntl,http.client
+from pathlib import Path
+base=Path('/var/lib/ariana-repair')
+lock=open(base/'lock','w')
+db=sqlite3.connect(base/'actions.db')
+db.row_factory=sqlite3.Row
+db.execute('create table if not exists actions(id integer primary key,ts integer,unit text,kind text,actor text,task integer,before text,after text,result text)')
+auto=['ariana-diagnostic','ariana-netops','ariana-cis1','ariana-router@gateway','ariana-router@l2tp']
+manual=['ariana-tg']
+if Path('/run/systemd/system/ariana-test-auto.service').exists():auto.append('ariana-test-auto')
+if Path('/run/systemd/system/ariana-test-review.service').exists():manual.append('ariana-test-review')
+def run(*a,timeout=6):
+    return sp.run(a,timeout=timeout,text=True,capture_output=True)
+def state(unit):
+    return run('systemctl','show',unit,'-p','ActiveState','-p','Result','-p','InvocationID','-p','ExecMainStatus','-p','StateChangeTimestampMonotonic').stdout.strip()
+def failed(unit):
+    return run('systemctl','is-failed',unit).stdout.strip()=='failed'
+def portok(unit):
+    port=17991 if unit.endswith('auto') else 17992
+    c=http.client.HTTPConnection('127.0.0.1',port,timeout=2)
+    try:
+        c.request('GET','/')
+        return c.getresponse().status==200
+    except OSError:return False
+    finally:c.close()
+def verify(unit):
+    if unit.startswith('ariana-test-'): return portok(unit)
+    if unit=='ariana-tg':
+        inv=run('systemctl','show',unit,'-p','InvocationID','--value').stdout.strip()
+        return bool(inv) and 'BOT_READY' in run('journalctl','_SYSTEMD_INVOCATION_ID='+inv,'-n','15','-o','cat').stdout
+    return 'Result=success' in state(unit)
+def execute(unit,actor,task,expected):
+    try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    except BlockingIOError:return 'busy'
+    before=state(unit)
+    if before!=expected or not failed(unit):return 'changed'
+    now=int(time.time())
+    if db.execute('select 1 from actions where unit=? and ts>?',(unit,now-1800)).fetchone():return 'cooldown'
+    i=db.execute('insert into actions(ts,unit,kind,actor,task,before,result) values(?,?,?,?,?,?,?)',
+        (now,unit,'auto' if unit in auto else 'approved',actor,task,before,'running')).lastrowid
+    db.commit()
+    result='failed'
+    try:
+        p=run('systemctl','restart',unit,timeout=26 if task else 80)
+        if p.returncode==0:
+            for _ in range(10):
+                if verify(unit):
+                    result='verified'
+                    break
+                time.sleep(1)
+        if result!='verified' and unit.startswith('ariana-test-'):
+            run('systemctl','stop',unit)
+            result='rolled_back' if not portok(unit) else 'rollback_failed'
+    except Exception as e:result=type(e).__name__
+    db.execute('update actions set after=?,result=? where id=?',(state(unit),result,i))
+    db.commit()
+    print(unit,result,file=sys.stderr)
+    return result
+def main():
+    if len(sys.argv)>1:
+        for unit in auto:
+            if failed(unit) and run('systemctl','is-active',unit+'.timer').returncode==0 or (unit.startswith('ariana-test-') and failed(unit)):
+                execute(unit,'timer',0,state(unit))
+        return
+    q=json.loads(sys.stdin.readline())
+    if q==['list']:
+        return {'candidates':[u for u in manual if failed(u)],'history':[dict(x) for x in db.execute('select * from actions order by id desc limit 30')]}
+    if q[1] not in manual:raise ValueError()
+    unit=q[1]
+    if q[0]=='plan' and failed(unit):
+        return state(unit)
+    if q[0]=='execute':return execute(unit,q[2],q[3],q[4])
+    raise ValueError()
+if __name__=='__main__':print(json.dumps(main()))
