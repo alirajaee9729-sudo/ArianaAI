@@ -1,0 +1,17 @@
+#!/bin/bash
+set -euo pipefail
+set +x
+umask 077
+cd /etc/ariana-credentials
+d=$(mktemp -d)
+trap 'unset token; rm -f "$d/telegram"; rmdir "$d"' EXIT
+read -rsp 'BotFather token: ' token </dev/tty
+echo
+[[ "$token" =~ ^[0-9]{5,15}:[A-Za-z0-9_-]{30,60}$ ]] || { echo INVALID_TOKEN_FORMAT; exit 1; }
+read -rp 'Your numeric Telegram user ID: ' admin </dev/tty
+[[ "$admin" =~ ^[1-9][0-9]{4,15}$ ]] || { echo INVALID_ID; exit 1; }
+printf '%s\n%s\n' "$token" "$admin" | systemd-creds encrypt --with-key=host --name=telegram - "$d/telegram"
+unset token
+systemd-creds decrypt --name=telegram "$d/telegram" - >/dev/null
+mv "$d/telegram" telegram.cred
+echo TELEGRAM_READY
