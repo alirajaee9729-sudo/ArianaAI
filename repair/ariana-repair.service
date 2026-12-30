@@ -1,0 +1,7 @@
+[Unit]
+After=ariana-core.service
+[Service]
+Type=oneshot
+ExecStart=/opt/ariana-repair/engine auto
+TimeoutStartSec=390
+UMask=0077
