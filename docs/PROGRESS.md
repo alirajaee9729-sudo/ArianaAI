@@ -53,3 +53,5 @@
 - مرحله ۲.۱۲: recovery timer با دوره ۱۵ ثانیه فعال و برای boot ثبت شد. حذف کنترل‌شده مسیر اختصاصی DNS باعث fail-closed شد؛ timer مسیر را خودکار بازیابی کرد و DNSSEC query پس از بازیابی موفق بود. مسیر اصلی و سرویس‌های مدیریت بدون تغییر. تست قطع واقعی VPN، reboot، سلامت end-to-end دوره‌ای و جلوگیری از bypass برنامه‌ها باقی است. Watchdog فقط مسیر اختصاصی را بازیابی می‌کند و VPN را restart نمی‌کند.
 
 - مرحله ۲.۱۳: تست ایزوله nftables با رابط‌های مصنوعی موفق: UDP/TCP به resolver اختصاصی مجاز، DNS/DoT مستقیم و stub محلی مسدود، TCP/UDP 443 روی WAN مسدود، TCP 443 روی VPN مجاز و IPv6 مسدود. این تست packet counter است نه اتصال کامل یا تست cgroup عملیاتی. IPC به systemd-resolved، DoH داخل VPN، استقرار سیاست روی برنامه‌ها و آزمون نشت واقعی باقی است. سرویس‌های اصلی فعال و پاسخ DNSSEC موفق.
+
+- مرحله ۲.۱۴: transient systemd service با DynamicUser، RestrictAddressFamilies و InaccessiblePaths آزمایش شد. ساخت AF_UNIX socket و دسترسی مسیرهای resolved/D-Bus مسدود، پاسخ UDP واقعی Resolver اختصاصی موفق. سرویس آزمایشی جمع‌آوری شد؛ eBPF و سیاست شبکه هنوز به برنامه عملیاتی متصل نشده‌اند. محدودیت AF_UNIX ممکن است با نیاز برنامه‌ها ناسازگار باشد. سرویس‌های اصلی و مسیرها بدون تغییر.
