@@ -69,3 +69,5 @@
 - مرحله ۲.۲۰: lifecycle-lab.sh ایجاد و اجرا شد. eBPF v3 در cgroup موقت و namespace ایزوله، اتصال UDP به resolver آزمایشی را قبل از enrollment رد کرد، پس از enrollment و اجرای مجدد پردازه در همان cgroup پذیرفت، و پس از حذف map entry رد کرد. پاک‌سازی تأیید شد. تست اتصال سوکت است نه پاسخ DNS؛ systemd restart واقعی، cgroup جدید، UID lifecycle، inherited sockets و اتصال Policy Engine هنوز باقی‌اند. شبکه میزبان تغییر نکرد.
 
 - مرحله ۲.۲۱: systemd-enroll-lab.py و سرویس موقت PrivateNetwork آزمایش شدند. ExecStartPre چهار hook و map را قبل از برنامه ثبت کرد؛ restart واقعی cgroup جدید ایجاد کرد؛ ExecStopPost ثبت را حذف و map نهایی خالی بود. Exit 0. هشدار systemd درباره nobody ثبت شد؛ UID اختصاصی، failure injection، rollback ثبت ناقص و Policy Engine integration هنوز باقی است. سرویس موقت پاک شد و شبکه میزبان تغییر نکرد.
+
+- مرحله ۲.۲۲: systemd-enroll-v2-lab.py با حفظ نسخه قبلی ساخته شد. DynamicUser جایگزین nobody در سرویس آزمایشی شد. شکست عمدی پس از دو hook باعث rollback و رد Start شد؛ map خالی و سرویس‌های اصلی فعال، exit 0 برای harness. UID ثابت اختصاصی و تست مسیر موفق نسخه جدید، شکست cleanup و اتصال Policy Engine هنوز باقی‌اند؛ شبکه میزبان تغییر نکرد.
