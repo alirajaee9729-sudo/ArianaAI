@@ -45,3 +45,5 @@
 - مرحله ۲.۶: Unbound 1.19.2 از بسته رسمی Ubuntu همراه وابستگی‌ها دانلود و در مسیر آزمایشی استخراج شد، بدون نصب سیستمی یا فعال‌سازی سرویس. اعتبارسنجی پیکربندی و پاسخ DNS محلی UDP/TCP در network namespace موفق بود. سرویس آزمایشی متوقف شد. DNSSEC، DoT، upstream واقعی VPN و نصب عملیاتی باقی است. DNS و مسیرهای میزبان بدون تغییر.
 
 - مرحله ۲.۷: پیکربندی آزمایشی Unbound با validator، trust anchor و DoT بدون fallback مستقیم اعتبارسنجی شد. آزمون socket محدود به رابط VPN: TLS روی TCP/443 موفق، ولی handshake روی TCP/853 برای Cloudflare، Quad9 و Google با timeout مواجه شد. علت قطعی مشخص نیست؛ DoH روی 443 گزینه بعدی برای بررسی است. DNSSEC عملیاتی و پاسخ DNS هنوز تأیید نشده‌اند. هیچ تغییر عملیاتی شبکه اعمال نشد.
+
+- مرحله ۲.۸: چهار آزمون واقعی DoH با TLS معتبر و socket محدود به tun0 موفق شد. Cloudflare و Google برای example.com پاسخ NOERROR با AD=true و برای dnssec-failed.org پاسخ SERVFAIL دادند. اعتبارسنجی DNSSEC در upstream تأیید شد، نه در Unbound محلی. سرویس دائمی DoH، یکپارچه‌سازی Resolver و تست قطع تونل هنوز باقی است. مسیر اصلی و سرویس‌های مدیریت بدون تغییر.
