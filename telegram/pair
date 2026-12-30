@@ -1,0 +1,36 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+cd /etc/ariana-credentials
+exec 8>/run/ariana-pair.lock
+flock -n 8
+d=$(mktemp -d)
+trap 'rm -f "$d/new"; rmdir "$d"; systemctl start ariana-tg.service' EXIT
+systemctl stop ariana-tg.service
+uid=$(systemd-run --quiet --pipe --wait --collect -p User=ariana-tg -p WorkingDirectory=/opt/ariana-telegram -p LoadCredentialEncrypted=telegram:/etc/ariana-credentials/telegram.cred -p RestrictAddressFamilies=AF_INET /usr/bin/python3 -B - <<'PY'
+import os,bot,time,secrets,sys
+from pathlib import Path
+bot.token,old=(Path(os.environ['CREDENTIALS_DIRECTORY'])/'telegram').read_text().splitlines()
+me=bot.api('getMe')
+if int(old)!=me['id']: sys.exit('Already paired')
+code='/pair '+secrets.token_hex(12)
+print('Send privately to @'+me['username']+' within 180 seconds:',code,file=sys.stderr,flush=True)
+end=time.monotonic()+180
+offset=0
+while time.monotonic()<end:
+ for u in bot.api('getUpdates',offset=offset,timeout=10,allowed_updates=['message']):
+  offset=u['update_id']+1
+  m=u.get('message',{})
+  sender=m.get('from',{}).get('id')
+  if sender and bot.allowed(m,sender) and m.get('text','').strip()==code and time.monotonic()<end:
+   print(sender)
+   sys.exit(0)
+sys.exit('Expired')
+PY
+)
+[[ "$uid" =~ ^[1-9][0-9]{4,15}$ ]]
+{ systemd-creds decrypt --name=telegram telegram.cred - | head -n1; printf '%s\n' "$uid"; } | systemd-creds encrypt --with-key=host --name=telegram - "$d/new"
+systemd-creds decrypt --name=telegram "$d/new" - >/dev/null
+cp -p telegram.cred "$d.bak"
+mv "$d/new" telegram.cred
+echo PAIR_OK
