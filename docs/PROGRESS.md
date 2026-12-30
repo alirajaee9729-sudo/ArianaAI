@@ -186,3 +186,5 @@ Phase 4 enrollment prep: CentOS 7 and both RouterOS devices use SSH 1010. Correc
 Phase 4: operator reported enrollment commands run. Linux and L2TP presented unverified SSH host keys. Gateway SSH refused TCP connection. No trust entries added, no authentication attempted. Awaiting independent fingerprints and gateway SSH status.
 
 Phase 4 recheck: SSH reachable on all three devices. Both router client fingerprints match, host fingerprints pending. CIS1 ED25519 host key differs from console output. No keys trusted or logins attempted.
+
+Phase 4: corrected CIS1 console fingerprint matched and pinned. Public key login successful, off-list id denied. Nine scoped SSH checks via isolated ariana-cis1.service with per-target credentials and five-minute timer. VPN status derived from running services. Remote journal unavailable. kdump failed on target, no changes made there. Both RouterOS host fingerprints pending.
