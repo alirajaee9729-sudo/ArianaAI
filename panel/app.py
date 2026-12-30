@@ -71,7 +71,13 @@ def api(action:str,b:dict,request:Request,response:Response):
             event(u,q)
         else:
             require(admin)
-            if action=='operation':
+            if action=='repair':
+                unit=b['unit']
+                require(unit in ('ariana-test-review','ariana-tg'))
+                snapshot=call('repair','plan',unit)
+                db.execute("insert into tasks values(NULL,?,?,?,?,?,'pending')",(now,u,unit,'repair',snapshot))
+                event(u,'پیشنهاد بازیابی '+unit)
+            elif action=='operation':
                 op=b.get('op')
                 require(op in ('backup','refresh','check','cis1','gateway','l2tp'))
                 db.execute("insert into tasks values(NULL,?,?,?,?,?,'pending')",(now,u,op,'operation',''))
@@ -92,6 +98,17 @@ def api(action:str,b:dict,request:Request,response:Response):
                 require(r and (action=='reject' or now-r['ts']<900))
                 status='rejected'
                 if action=='approve':
+                    if r['mode']=='repair':
+                        require(b.get('confirm')=='systemctl restart '+r['service'])
+                        db.execute("update tasks set status='executing' where id=?",(r['id'],))
+                        event(u,'تأیید مدیر #'+str(r['id'])+' '+b['confirm'])
+                        try:
+                            result=call('repair','execute',r['service'],u,r['id'],r['cidr'])
+                        except Exception:result='check_required'
+                        db.execute('update tasks set status=? where id=?',(result,r['id']))
+                        event(u,result+' #'+str(r['id']))
+                        require(result=='verified')
+                        return True
                     event(u,'آغاز اعمال '+str(r['id']))
                     try:
                         require((call('operation',r['service']) if r['mode']=='operation' else call('route',r['service'],r['mode'],r['cidr'])) is True)
@@ -121,4 +138,7 @@ def api(action:str,b:dict,request:Request,response:Response):
             else:raise HTTPException(404)
             return True
     if action=='chat':return call('chat',q) or 'گزارش موجود نیست'
+    if admin:
+        try:data['repair']=call('repair','list')
+        except Exception:data['repair']={'history':[],'candidates':[],'error':True}
     return dict(data,**call('summary'))
