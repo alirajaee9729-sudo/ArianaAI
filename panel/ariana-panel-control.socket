@@ -1,0 +1,8 @@
+[Socket]
+ListenStream=/run/ariana-panel-control.sock
+SocketMode=0660
+SocketGroup=ariana-panel
+Accept=yes
+MaxConnections=6
+[Install]
+WantedBy=sockets.target
