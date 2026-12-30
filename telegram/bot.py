@@ -85,7 +85,7 @@ def main():
                 offset=u['update_id']+1
                 with db: db.execute('replace into cursor values(1,?)',(offset,))
                 m=u.get('message',{})
-                if uid==me['id'] and m.get('text')=='/id' and allowed(m,m.get('from',{}).get('id')) and time.time()-m.get('date',0)<90:
+                if uid==me['id'] and m.get('text','').strip().lower().split('@')[0] in ('/id','/start','/status') and allowed(m,m.get('from',{}).get('id')) :
                     api('sendMessage',chat_id=m['chat']['id'],text='شناسه شخصی شما '+str(m['chat']['id']),protect_content=True)
                     audit('id','id_delivered')
                     continue
