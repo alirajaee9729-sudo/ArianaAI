@@ -10,6 +10,7 @@ echo
 [[ "$token" =~ ^[0-9]{5,15}:[A-Za-z0-9_-]{30,60}$ ]] || { echo INVALID_TOKEN_FORMAT; exit 1; }
 read -rp 'Your numeric Telegram user ID: ' admin </dev/tty
 [[ "$admin" =~ ^[1-9][0-9]{4,15}$ ]] || { echo INVALID_ID; exit 1; }
+[[ "$admin" != "${token%%:*}" ]] || { echo USE_PERSONAL_USER_ID; exit 1; }
 printf '%s\n%s\n' "$token" "$admin" | systemd-creds encrypt --with-key=host --name=telegram - "$d/telegram"
 unset token
 systemd-creds decrypt --name=telegram "$d/telegram" - >/dev/null
