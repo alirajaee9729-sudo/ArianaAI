@@ -75,7 +75,9 @@ def summary():
         routes[s]=[m,c,route(u,c.split('/')[0] if c else '1.1.1.1')]
         if isinstance(u,str) and m!='internal' and cmd('systemctl','is-active','--quiet','ariana-tap@'+s).returncode:
             routes[s][2]='offline'
-    return dict(devices=out,services=health,routes=routes)
+    try: watch=json.loads(Path('/var/lib/ariana-watch/panel.json').read_text())
+    except (OSError,ValueError): watch={}
+    return dict(devices=out,services=health,routes=routes,watch=watch)
 def main():
     if len(sys.argv)>1:
         for s in units:
