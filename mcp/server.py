@@ -91,7 +91,7 @@ def check_network(device:Device)->dict:
 @tool
 def check_tunnel(device:Linux)->dict:
     """Observed interface names and local VPN service evidence."""
-    return show(device,"tunnels","vpn" if device=="aiagent" else "vpn_services")
+    return show(device,"tunnels","vpn" if device=="aiagent" else "vpn_services",*(["tunnel_status"] if device=="cis1" else []))
 
 @tool
 def get_mikrotik_status(device:Router)->dict:
