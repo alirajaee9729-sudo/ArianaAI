@@ -18,7 +18,7 @@ if(o.cpu)v+=row('نسخه',o.version)+row('پردازنده',o.cpu)+row('حاف�
 if(o.load)v+=row('بار ۱، ۵ و ۱۵ دقیقه',o.load.join(' / '))+row('رم مصرفی / کل (MiB)',o.ram.slice().reverse().join(' / '))+row('دیسک',o.disk)+'<progress max="100" value="'+parseInt(o.disk)+'"></progress>'
 cards.push(card(n,v))
 network.push(card(n,o.cpu?row('رابط فعال / کل',o.running+' / '+o.interfaces)+row('مسیرها',o.routes)+row('پیش‌فرض فعال',o.active_defaults)+row('ARP',o.arp)+row('دریافت / ارسال (بایت)',(o.rx_tx||[]).join(' / ')):row('مسیر پیش‌فرض',o.default_route?'دارد':'نامشخص')))
-if(o.load)tunnels.push(card(n,row('VPN',o.vpn||o.vpn_services?.join(', '))+row('رابط‌ها',o.tunnels?.join(', '))))
+if(o.load)tunnels.push(card(n,row('VPN',o.vpn||o.vpn_services?.join(', '))+row('رابط‌ها',o.tunnels?.join(', '))+(o.tunnel_status?row('GRE · gre1',o.tunnel_status.gre1)+row('SSH · tun1',o.tunnel_status.tun1):'')))
 }
 let services=Object.entries(d.services).map(([k,v])=>{if(!v.startsWith('Up ')&&v!='active'||v.includes('unhealthy'))alerts.push(k+' • '+v);return row(k,v)}).join('')
 let watch=d.watch||{},hist=watch.history||[],daily=watch.daily||[]
