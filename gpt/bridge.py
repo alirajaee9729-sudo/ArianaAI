@@ -57,4 +57,7 @@ async def check(device,mode,live):
 if __name__=="__main__":
     if len(sys.argv)!=4 or sys.argv[1] not in targets or sys.argv[2] not in ("health","network") or sys.argv[3] not in ("local","live"):
         sys.exit("device health|network local|live")
-    asyncio.run(check(sys.argv[1],sys.argv[2],sys.argv[3]=="live"))
+    try:
+        asyncio.run(check(sys.argv[1],sys.argv[2],sys.argv[3]=="live"))
+    except Exception as exc:
+        sys.exit("BRIDGE_STOPPED "+type(exc).__name__)
