@@ -203,3 +203,6 @@ Deployment: copy netops/pilot.example.py as pilot.py with local addresses. Each 
 
 ### Phase 6 — limited diagnostics
 On-demand bridge on aiagent. GPT-4.1-mini Responses tool calls limited to run_diagnostic/check_network for four aliases. Only aggregate route and failure counts leave host. API worker separate UID via VPN table with prohibit fallback, IPv4 only. 4 calls/min and 20 calls/rolling day, two per live run. Host-bound systemd credential. No model access to shell, change queue or keys. n8n workflow imported and published (job lvhz9b88l1). Local real MCP to n8n tests returned review for CIS1 and ok for gateway. Core check and post-deploy backup passed. API transport returned 401 without auth. PostgreSQL 16 compatibility warning. Encrypted credential absent at verification. Live GPT test pending. Only fixed diagnostic requests supported.
+
+### Phase 6 — credential and live verification
+Encrypted credential confirmed. OpenAI Responses returned HTTP 429 credit_balance_exhausted, including after reported top-up and delayed retry. Live chain stopped before model output. No automatic retries remain. Real local MCP to n8n retests: CIS1 review, L2TP ok. Four synthetic protocol tests passed including device and action rejection. Sanitized error reporting deployed. Phase remains open until successful paid API calls and verified workflow receipts.
