@@ -17,7 +17,12 @@ async def check(device,mode,live):
     def write(data):
         proc.stdin.write((json.dumps(data)+"\n").encode())
     async def receive():
-        line=await asyncio.wait_for(proc.stdout.readline(),40)
+        try:
+            line=await asyncio.wait_for(proc.stdout.readline(),40)
+        except asyncio.TimeoutError:
+            raise SystemExit("API_TIMEOUT")
+        if line and json.loads(line)=={"error":"API_TIMEOUT"}:
+            raise SystemExit("API_TIMEOUT")
         if not line: raise RuntimeError("API worker stopped")
         return json.loads(line)
     try:
@@ -52,7 +57,12 @@ async def check(device,mode,live):
     finally:
         if proc:
             proc.stdin.close()
-            await proc.wait()
+            try:
+                await asyncio.wait_for(proc.wait(),5)
+            except asyncio.TimeoutError:
+                if proc.returncode is None:
+                    proc.terminate()
+                    await proc.wait()
 
 if __name__=="__main__":
     if len(sys.argv)!=4 or sys.argv[1] not in targets or sys.argv[2] not in ("health","network") or sys.argv[3] not in ("local","live"):
