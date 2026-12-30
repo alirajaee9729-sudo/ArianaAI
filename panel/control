@@ -93,6 +93,9 @@ def main():
             switch(s,*old)
             raise
         print('true')
+    elif q[0]=='repair':
+        p=sp.run(['/opt/ariana-repair/engine'],input=json.dumps(q[1:]),text=True,capture_output=True,timeout=42,check=True)
+        print(p.stdout)
     elif q[0]=='operation':
         target={'backup':'ariana-core-backup','refresh':'ariana-netops','check':'ariana-core-check','cis1':'ariana-cis1','gateway':'ariana-router@gateway','l2tp':'ariana-router@l2tp'}[q[1]]
         sp.run(['systemctl','start',target],check=True,timeout=38)
